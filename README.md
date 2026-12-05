@@ -1,4 +1,4 @@
-# Avalonia.OpenHarmony
+# Avalonia.OpenHarmony — Avalonia 12 for HarmonyOS NEXT / OpenHarmony
 
 [简体中文](README.zh-CN.md)
 
