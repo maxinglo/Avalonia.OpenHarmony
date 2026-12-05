@@ -9,6 +9,8 @@ export const requestPaste: () => void;
 export const setLifecycle: (transition: number) => void;
 export const setTheme: (dark: boolean) => void;
 export const setAccent: (argb: number) => void;
+export const setAccessibilityPreferences: (fontSizeScale: number, fontWeightScale: number, reducedAnimations: number,
+                                           screenReaderEnabled: number, touchGuideEnabled: number, language?: string) => void;
 export const refreshDisplays: () => void;
 export const startDisplayObservation: () => boolean;
 export const stopDisplayObservation: () => void;

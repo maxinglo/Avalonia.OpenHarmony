@@ -89,6 +89,12 @@ Counter 使用日志标签 `AvaloniaOHOS`。文本框只记录长度及长度减
 
 ## ScreenReader 滚动检查
 
+本轮使用 Avalonia 12.2.1 的短视口软件渲染 HAP，在 Huawei_TripleFold API 26 x86_64 模拟器启动系统 ScreenReader。单点 **Add one** 后出现绿色焦点框，计数保持为 0。在其他位置双击后，计数增加到 1。经相同方式打开 **Accessibility checks** 后，实测选中复选框、展开和折叠 Expander。系统向 Slider 发出滚动动作后，值从 5 调整到 4。
+
+临时将单指向下和向上手势绑定为前后翻页。原生桥收到 `surface=1 node=2` 的 `forward` 和 `backward` 请求，偏移以物理像素从 `0` 变为 `667`，随后回到 `0`。托管日志也收到了手机系统的 ScreenReader、触控引导和语言偏好。测试后恢复了原手势映射及 ScreenReader 开关。
+
+MateBook Pro API 26 x86_64 模拟器通过窗口化 EGL 启动和原生从属窗口验证，其设置页面未提供读屏开关。ARM64 HAP 已完成构建。Windows 探针覆盖嵌入式及窗口化、V1 和 V2 ABI、剪贴板、选区、插入点、焦点、事件内容、模态和过期注册。 [探针源码与运行方法](../../tests/AccessibilityProbe/README.md)
+
 在 API 26 上用 `-Abi x86_64 -Windowed -ScreenReaderScroll` 构建 Counter。它会另行准备一个 HAP：启用无障碍，Avalonia 表面高 280 vp，使 Counter 的内容垂直溢出，并记录原生滚动请求及发布的偏移。要在 DevEco Studio 打开已准备的工程并签名，可加 `-StageOnly`。
 
 1. 启用 ScreenReader、打开 Counter，单点 **Add one** 使其获得焦点。`AvaloniaOHOS` 日志中应出现 `Accessibility scroll position`，偏移为 `0 px`，且 `forward=1 backward=0`。

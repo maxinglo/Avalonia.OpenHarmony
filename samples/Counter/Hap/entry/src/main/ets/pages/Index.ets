@@ -5,7 +5,6 @@ import { AvaloniaSurfaceHost } from '../components/AvaloniaSurfaceHost';
 @Entry
 @Component
 struct CounterPage {
-  private readonly enableAccessibility: boolean = false;
   private reportPastePosition(): void {
     try {
       const bounds = this.getUIContext().getComponentUtils().getRectangleById('system-paste');
@@ -24,7 +23,7 @@ struct CounterPage {
   build() {
     Column() {
       AvaloniaSurfaceHost({
-        enableAccessibility: this.enableAccessibility,
+        enableAccessibility: true,
         enableInboundDrop: true,
         enableTextDragSource: true
       }).layoutWeight(1)

@@ -7,7 +7,8 @@ Avalonia.OpenHarmony is an independent backend for hosting Avalonia 12.2.1 in a 
 **AI maintenance disclosure.** AI agents write and maintain almost all of this repository's code.
 
 The backend supports a single embedded view, software rendering, optional Skia EGL, and native owned or modal windows.
-It integrates system input, clipboard, document pickers, drag and drop, window insets and application lifecycle.
+It integrates system input, [accessibility](docs/accessibility.md), clipboard, document pickers, drag and drop,
+window insets and application lifecycle.
 See the [Avalonia interface matrix](docs/platform-capabilities.md) for each interface's scope and the
 [verification matrix](docs/platform-validation.md) for device evidence.
 

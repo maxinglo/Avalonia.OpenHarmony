@@ -35,7 +35,7 @@ UIAbility 的颜色模式配置决定初始主题，后续变化会更新 Avalon
 
 ArkUI 入口页将同步回调 `onBackPress` 转给 `TopLevel.BackRequested`。处理函数可设置 `Handled` 以覆盖系统默认返回行为。处理函数应尽快返回，不要在 Avalonia 线程上同步等待 ArkUI。若请求在 150 ms 内尚未开始处理，则交还 ArkUI 执行默认导航；若已开始，桥接层会在到达时限时将请求标记为已处理，以免导航两次。见 [ArkUI 入口页生命周期](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-custom-component-lifecycle/)。
 
-可选 NativeAOT 导出函数见示例 `Program.Platform.cs`。窗口化宿主支持隶属于其 `WindowStage` 的原生子窗口。本篇英文原文将应用主动切换前后台、系统强调色和系统字体缩放列为待办。**译注：** [平台接口对照表](platform-capabilities.md#chap-platform-capabilities)及[验证记录](platform-validation.md#chap-platform-validation)已单独记载 PC 端成功读取系统强调色；不要把这三项都理解为尚未实现。
+可选 NativeAOT 导出函数见示例 `Program.Platform.cs`。窗口化宿主支持隶属于其 `WindowStage` 的原生子窗口。应用主动切换前后台仍受系统限制。系统强调色由平台设置提供，字体倍率见下方的无障碍偏好接口。
 
 ## 安全区与输入面板
 
@@ -47,11 +47,11 @@ ArkUI 入口页将同步回调 `onBackPress` 转给 `TopLevel.BackRequested`。�
 
 ## 无障碍
 
-Counter 的无障碍选项属于实验功能，默认关闭。该选项与系统无障碍服务同时启用后，XComponent 旁一个独立、不参与绘制的 ArkUI 节点会向系统提供无障碍语义。Avalonia 调度器为可见的自动化对等对象生成快照，包含角色、名称、边界、启用状态、焦点状态和可否执行 `Invoke`。边界以相对于该 `CustomNode` 的物理像素表示。ArkUI 查询缓存的快照，并在返回屏幕坐标时应用宿主变换。`Invoke` 操作调度回 Avalonia；宿主重新核对当前表面的注册信息和节点后，才调用 `IInvokeProvider`。
+Counter 默认启用主窗口和原生从属窗口的无障碍。在自有应用的 `AvaloniaSurfaceHost` 上设置 `enableAccessibility: true`，并将 `registerSystemRequests` 的第四个参数 `enableChildAccessibility` 设为 `true`。系统无障碍服务运行时，每块表面通过独立的 ArkUI CustomNode 提供语义快照。边界以表面本地物理像素表示。动作交给 Avalonia 调度器后，会再次检查表面代次和节点状态。
 
-在 `AvaloniaSurfaceHost` 上设置 `enableAccessibility: true`，并启用 HarmonyOS 无障碍服务。应用库可参照 Counter 导出 `avaoh_accessibility_configure` 和 `avaoh_accessibility_invoke`。要支持滚动，再导出 `avaoh_accessibility_action`，将 `surface`、`registration`、`id` 和 `OpenHarmonyAccessibilityAction` 转发到 `OpenHarmonyHost.InvokeAccessibility`。仅有前两个导出函数时，按钮的 `Invoke` 仍可工作。
+参照 [Counter 的导出函数](../../samples/Counter/Program.cs) 导出 `avaoh_accessibility_configure` 和 `avaoh_accessibility_action_v2`。在回调内复制 UTF-8 文本参数，再将 `OpenHarmonyAccessibilityActionRequest` 交给 `OpenHarmonyHost.InvokeAccessibility`。旧应用的点击与滚动导出仍兼容。
 
-可见、已启用且按物理长度计量视口的 `ScrollViewer` 会公布可用的向前、向后翻页操作，并以物理像素报告位置。向前翻页优先使用有溢出的纵轴，否则使用横轴。按逻辑项目数计量的视口没有可通过此接口报告的像素偏移。关闭无障碍或替换表面时，桥接层清空快照。已测操作见[平台验证记录](platform-validation.md#chap-platform-validation)；原生提供程序 API 见 [XComponent 无障碍指南](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ndk-accessibility-xcomponent/)。
+要读取系统字体、减少动画、屏幕朗读和触控引导偏好，将 ability context 传给 `new PlatformWindow(stage, mainWindow, context)`，在应用配置中设置跟随系统字体，并转发 `avaoh_set_accessibility_preferences`。应用可从 `Application.Current.PlatformSettings` 转为 `IOpenHarmonyAccessibilitySettings`，或从 `OpenHarmonyHost.AccessibilitySettings` 读取快照和变化通知。字体倍率和过渡动效由应用使用这些偏好。 [双端 API 对照](accessibility.md) · [平台验证记录](platform-validation.md#chap-platform-validation)
 
 ## 从属窗口
 

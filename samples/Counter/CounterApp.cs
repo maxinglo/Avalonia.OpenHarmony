@@ -127,6 +127,7 @@ public sealed partial class CounterApp : Application
             };
 
             var dropTarget = CounterDropTarget.Create(editor, ReportStatus);
+            var accessibility = new Button { Content = "Accessibility checks" };
 #if OHOS
             var dragSource = CreateTextDragSource(ReportStatus);
             var (dragCoverage, dragCoverageTargets) = CreateDragCoverage(ReportStatus);
@@ -158,8 +159,9 @@ public sealed partial class CounterApp : Application
                         {
                             copy, open, save, folder, link, immersive,
 #if OHOS
-                            coverage
+                            coverage,
 #endif
+                            accessibility
                         }
                     },
                     status
@@ -177,18 +179,26 @@ public sealed partial class CounterApp : Application
             content.Children.Add(trayPanel);
 #endif
             var scroller = new ScrollViewer { Content = content };
+            Control? accessibilityPage = null;
+            accessibility.Click += (_, _) =>
+            {
+                scroller.Content = accessibilityPage ??= CreateAccessibilityCoverage(ReturnToCounter);
+                scroller.Offset = default;
+            };
 #if OHOS
             Control? coveragePage = null;
             coverage.Click += (_, _) =>
             {
-                scroller.Content = coveragePage ??= CreateBackendCoverage(() =>
-                {
-                    scroller.Content = content;
-                    scroller.Offset = default;
-                });
+                scroller.Content = coveragePage ??= CreateBackendCoverage(ReturnToCounter);
                 scroller.Offset = default;
             };
 #endif
+            void ReturnToCounter()
+            {
+                scroller.Content = content;
+                scroller.Offset = default;
+            }
+
             var border = new Border
             {
                 Child = scroller,
@@ -207,7 +217,7 @@ public sealed partial class CounterApp : Application
                 .. nativeControlTargets,
                 .. trayTargets,
 #endif
-                ("Immersive", immersive),
+                ("Immersive", immersive), ("Accessibility checks", accessibility),
 #if OHOS_COUNTER_WINDOWS
                 .. windowTargets
 #endif

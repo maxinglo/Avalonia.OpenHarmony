@@ -2,6 +2,7 @@ import { common, Configuration, ConfigurationConstant } from '@kit.AbilityKit';
 import { display, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import bridge from 'libavalonia_ohos_bridge.so';
+import { AccessibilityPreferencesObserver } from './AccessibilityPreferences';
 import { WindowInsetsObserver } from './WindowInsets';
 
 export enum HostLifecycle {
@@ -33,12 +34,14 @@ export class PlatformWindow {
   private stage: window.WindowStage;
   private mainWindow: window.Window;
   private insets: WindowInsetsObserver;
+  private accessibilityPreferences?: AccessibilityPreferencesObserver;
   private hostDisplay: display.Display | undefined = undefined;
   private useWindowVisibility: boolean = false;
 
   private stageEvent = (state: window.WindowStageLifecycleEventType): void => {
     if (state === window.WindowStageLifecycleEventType.SHOWN) {
       bridge.setLifecycle(HostLifecycle.WindowShown);
+      this.accessibilityPreferences?.refresh();
       this.refreshDisplays();
     } else if (state === window.WindowStageLifecycleEventType.HIDDEN) {
       bridge.setLifecycle(HostLifecycle.WindowHidden);
@@ -48,10 +51,12 @@ export class PlatformWindow {
   private windowEvent = (state: window.WindowEventType): void => {
     if (state === window.WindowEventType.WINDOW_ACTIVE) {
       bridge.setLifecycle(HostLifecycle.WindowActive);
+      this.accessibilityPreferences?.refresh();
     } else if (state === window.WindowEventType.WINDOW_INACTIVE) {
       bridge.setLifecycle(HostLifecycle.WindowInactive);
     } else if (this.useWindowVisibility && state === window.WindowEventType.WINDOW_SHOWN) {
       bridge.setLifecycle(HostLifecycle.WindowShown);
+      this.accessibilityPreferences?.refresh();
       this.refreshDisplays();
     } else if (this.useWindowVisibility && state === window.WindowEventType.WINDOW_HIDDEN) {
       bridge.setLifecycle(HostLifecycle.WindowHidden);
@@ -70,13 +75,17 @@ export class PlatformWindow {
     bridge.refreshDisplays();
   };
 
-  constructor(stage: window.WindowStage, mainWindow: window.Window) {
+  constructor(stage: window.WindowStage, mainWindow: window.Window, context?: common.UIAbilityContext) {
     this.stage = stage;
     this.mainWindow = mainWindow;
     this.insets = new WindowInsetsObserver(mainWindow);
+    if (context !== undefined) {
+      this.accessibilityPreferences = new AccessibilityPreferencesObserver(context);
+    }
   }
 
   start(): void {
+    this.accessibilityPreferences?.start();
     this.observe(() => {
       if (!bridge.startDisplayObservation()) {
         hilog.warn(0x0202, 'AvaloniaOHOS', 'Global display available-area observation is unavailable');
@@ -98,6 +107,7 @@ export class PlatformWindow {
   }
 
   stop(): void {
+    this.accessibilityPreferences?.stop();
     this.insets.stop();
     bridge.stopDisplayObservation();
     bridge.setLifecycle(HostLifecycle.WindowHidden);

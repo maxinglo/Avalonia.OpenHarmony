@@ -43,6 +43,10 @@ public static partial class Program
             new OpenHarmonyLauncher(OpenHarmonySystemRequests.RequestAsync),
             new OpenHarmonyStorageProvider(OpenHarmonySystemRequests.RequestAsync, CanPickFolders() != 0), _initialAccent);
         host.UseInsetsCommands(OpenHarmonySystemRequests.RequestAsync);
+        host.AccessibilitySettings.AccessibilityPreferencesChanged += (_, settings) => Report(
+            $"Accessibility preferences: font={settings.FontSizeScale}, weight={settings.FontWeightScale}, " +
+            $"reducedAnimations={settings.ReducedAnimations}, screenReader={settings.ScreenReaderEnabled}, " +
+            $"touchGuide={settings.TouchGuideEnabled}, language={settings.Language}");
         return host;
     });
 
@@ -129,6 +133,27 @@ public static partial class Program
         if (Host.IsValueCreated)
             Host.Value.InvokeAccessibility(surface, registration, id, action);
     }
+
+    [UnmanagedCallersOnly(EntryPoint = "avaoh_accessibility_action_v2")]
+    public static void AccessibilityActionV2(long surface, long registration, int id,
+        OpenHarmonyAccessibilityAction action, int start, int end, int forward, IntPtr text)
+    {
+        if (Host.IsValueCreated)
+            Host.Value.InvokeAccessibility(surface, registration, id,
+                new OpenHarmonyAccessibilityActionRequest(action, start, end, forward != 0,
+                    Marshal.PtrToStringUTF8(text)));
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "avaoh_set_accessibility_preferences")]
+    public static void SetAccessibilityPreferences(double fontSize, double fontWeight, int reducedAnimations,
+        int screenReader, int touchGuide, IntPtr language)
+    {
+        Host.Value.SetAccessibilityPreferences(new(fontSize > 0 ? fontSize : null,
+            fontWeight > 0 ? fontWeight : null, ReadPreference(reducedAnimations), ReadPreference(screenReader),
+            ReadPreference(touchGuide), Marshal.PtrToStringUTF8(language)));
+    }
+
+    private static bool? ReadPreference(int state) => state >= 0 ? state != 0 : null;
 
     [LibraryImport("libavalonia_ohos_bridge.so", EntryPoint = "avaoh_present")]
     private static partial void Present(long surface, IntPtr pixels, int width, int height, int rowBytes);

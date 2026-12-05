@@ -19,7 +19,7 @@ export default class EntryAbility extends UIAbility {
       const mainWindow = windowStage.getMainWindowSync();
       bridge.configureInputMethod(mainWindow.getWindowProperties().id);
       const statusBar = new StatusBar(this.context);
-      const stopRequests = registerSystemRequests(this.context, mainWindow, windowStage, false, true, true,
+      const stopRequests = registerSystemRequests(this.context, mainWindow, windowStage, true, true, true,
         (operation: string, argument: string): Promise<string | null> => statusBar.execute(operation, argument));
       this.stopSystemRequests = (): void => {
         statusBar.stop();
@@ -31,7 +31,7 @@ export default class EntryAbility extends UIAbility {
       if (this.foreground !== undefined) {
         this.reportForeground(this.foreground);
       }
-      this.platformWindow = new PlatformWindow(windowStage, mainWindow);
+      this.platformWindow = new PlatformWindow(windowStage, mainWindow, this.context);
       this.platformWindow.start();
       windowStage.loadContent('pages/Index', (error) => {
         if (error.code) {

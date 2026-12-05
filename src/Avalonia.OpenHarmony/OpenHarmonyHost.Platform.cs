@@ -241,7 +241,7 @@ public sealed partial class OpenHarmonyHost
     }
 }
 
-internal sealed class OpenHarmonyPlatformSettings(PlatformThemeVariant initialTheme, uint? initialAccent) : DefaultPlatformSettings
+internal sealed partial class OpenHarmonyPlatformSettings(PlatformThemeVariant initialTheme, uint? initialAccent) : DefaultPlatformSettings
 {
     private readonly object _lock = new();
     private PlatformThemeVariant _theme = initialTheme;

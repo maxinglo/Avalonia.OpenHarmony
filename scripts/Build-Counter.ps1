@@ -77,7 +77,8 @@ $counterExports = @(
     'avaoh_set_lifecycle', 'avaoh_set_theme', 'avaoh_set_accent', 'avaoh_set_displays', 'avaoh_set_window_position',
     'avaoh_set_surface_offset', 'avaoh_request_back',
     'avaoh_set_avoid_area', 'avaoh_set_child_avoid_area', 'avaoh_set_window_inset_properties', 'avaoh_clear_window_insets',
-    'avaoh_accessibility_configure', 'avaoh_accessibility_invoke', 'avaoh_accessibility_action',
+    'avaoh_accessibility_configure', 'avaoh_accessibility_invoke', 'avaoh_accessibility_action', 'avaoh_accessibility_action_v2',
+    'avaoh_set_accessibility_preferences',
     'avaoh_update_child_surface', 'avaoh_close_child_surface', 'avaoh_report_child_frame',
     'avaoh_report_child_event', 'avaoh_request_child_close', 'avaoh_report_tray_event',
     'avaoh_report_title_bar', 'avaoh_title_bar_press'
@@ -101,13 +102,11 @@ $moduleProfile.buildOption.externalNativeOptions.abiFilters = @($Abi)
 if ($ScreenReaderScroll) {
     $pagePath = Join-Path $entry 'ets/pages/Index.ets'
     $page = Get-Content -LiteralPath $pagePath -Raw
-    $accessibilitySetting = 'enableAccessibility: boolean = false;'
     $surfaceLayout = '}).layoutWeight(1)'
-    if (!$page.Contains($accessibilitySetting) -or !$page.Contains($surfaceLayout)) {
-        throw 'Could not locate the Counter accessibility and viewport settings.'
+    if (!$page.Contains($surfaceLayout)) {
+        throw 'Could not locate the Counter accessibility viewport.'
     }
-    $page.Replace($accessibilitySetting, 'enableAccessibility: boolean = true;').
-        Replace($surfaceLayout, '}).height(280)') | Set-Content -LiteralPath $pagePath -Encoding utf8 -NoNewline
+    $page.Replace($surfaceLayout, '}).height(280)') | Set-Content -LiteralPath $pagePath -Encoding utf8 -NoNewline
     $moduleProfile.buildOption.externalNativeOptions | Add-Member -Force -NotePropertyName arguments `
         -NotePropertyValue @('-DAVALONIA_OHOS_TRACE_ACCESSIBILITY_SCROLL=ON')
 }

@@ -138,6 +138,21 @@ check remains open. The current PC drag source also supports HTML and web links.
 
 ## ScreenReader scroll check
 
+The Avalonia 12.2.1 Counter was installed on the Huawei_TripleFold API 26 x86_64 emulator with the
+short-viewport software HAP. With system ScreenReader active, a single touch put its green focus frame on
+**Add one** and left the count at zero. A double touch away from the button increased it to one. The same
+system interaction opened **Accessibility checks**, checked its checkbox and expanded and collapsed its expander.
+A system scroll action sent to the slider changed its value from 5 to 4. For paging, the emulator temporarily used
+straight down and up gestures for the forward and backward commands. The provider received both requests on
+surface `1`, node `2`, and reported offsets of `0 → 667 → 0` physical pixels. The phone also reported its
+ScreenReader, touch exploration and language preferences to the managed sample. The gesture bindings and
+ScreenReader setting were restored after testing.
+
+The MateBook Pro API 26 x86_64 PC emulator rendered the windowed EGL Counter and opened a native owned window.
+The PC image did not offer a ScreenReader toggle in Settings. The ARM64 HAP built successfully. Windows probes
+covered both Avalonia host modes, the V1 and V2 ABI, clipboard, text selection and caret, focus, event payloads,
+stale registrations and modal gating. [Probe source and commands](../tests/AccessibilityProbe/README.md)
+
 Build the Counter with `-Abi x86_64 -Windowed -ScreenReaderScroll` on API 26. This stages a separate HAP with
 accessibility enabled, a 280 vp Avalonia surface that gives the Counter a vertically overflowing viewport, and
 native logs for scroll requests and published offsets. Use `-StageOnly` to open the staged project in DevEco

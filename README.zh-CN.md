@@ -23,6 +23,7 @@
 13. [平台验证记录](docs/zh-CN/platform-validation.md#chap-platform-validation)
 14. [第三方软件说明](docs/zh-CN/third-party.md#chap-third-party)
 15. [MIT 许可证（中文参考译文）](docs/zh-CN/license.md#chap-license)
+16. [Avalonia 与 HarmonyOS 无障碍接口对照](docs/zh-CN/accessibility.md)
 
 <a id="chap-readme"></a>
 

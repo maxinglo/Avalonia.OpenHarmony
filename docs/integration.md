@@ -73,8 +73,8 @@ begun, the bridge consumes the request at its deadline to avoid a second
 navigation. [ArkUI entry page lifecycle](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-custom-component-lifecycle/)
 
 The sample's `Program.Platform.cs` shows the optional NativeAOT exports. The windowed host supports native child
-windows owned by its stage. Application-driven foreground and background commands, color accents and system font scale
-remain pending.
+windows owned by its stage. Application-driven foreground and background commands remain pending. System font
+preferences are available through the app-facing accessibility settings below.
 
 ### Safe areas and input pane
 
@@ -101,25 +101,24 @@ geometry. [HarmonyOS window system bars](https://developer.huawei.com/consumer/e
 
 ### Accessibility
 
-Counter contains an experimental accessibility option, disabled by default. When that option and the HarmonyOS
-accessibility service are enabled, an independent, non-drawing ArkUI node exposes the semantics beside the XComponent.
-The Avalonia dispatcher publishes a snapshot of visible automation peers with roles, names, bounds, enabled state,
-focus state, and Invoke capability. The bounds use physical pixels relative to the non-drawing CustomNode. ArkUI
-applies the host transform when returning screen coordinates. Its queries read the cached snapshot. Invoke is
-dispatched back to Avalonia, where the host checks the active surface registration and node again before calling
-`IInvokeProvider`.
+Counter enables accessibility for its main surface and native child windows. Set `enableAccessibility: true` on
+`AvaloniaSurfaceHost` and pass `enableChildAccessibility: true` as the fourth argument of `registerSystemRequests`
+for owned windows. While a system accessibility service is active, the host exposes each surface through an
+independent ArkUI CustomNode. Its cached snapshot uses local physical coordinates. The Avalonia dispatcher validates
+the active surface and node again when applying an action.
 
-Set `enableAccessibility: true` on `AvaloniaSurfaceHost` and enable a HarmonyOS accessibility service.
-Application libraries opt in by exporting `avaoh_accessibility_configure` and `avaoh_accessibility_invoke`, as Counter
-does. Export `avaoh_accessibility_action` to enable scroll callbacks. Forward its `surface`, `registration`, `id`,
-and `OpenHarmonyAccessibilityAction` to `OpenHarmonyHost.InvokeAccessibility`. The two original exports continue
-to provide button Invoke.
+Export `avaoh_accessibility_configure` and `avaoh_accessibility_action_v2` from the NativeAOT app, following
+[Counter's exports](../samples/Counter/Program.cs). Copy the UTF-8 text argument during the callback and forward an
+`OpenHarmonyAccessibilityActionRequest` to `OpenHarmonyHost.InvokeAccessibility`. The legacy invoke and scroll
+exports still support existing hosts.
 
-A visible, enabled `ScrollViewer` with a physical viewport advertises the available forward and backward page
-actions and publishes its position in physical pixels. Forward uses the vertical axis when it has overflow and
-uses the horizontal axis otherwise. A viewport based on logical item units has no pixel offset to publish through
-this interface.
-The bridge clears the snapshot when accessibility is disabled or the surface is replaced. See the [platform verification matrix](platform-validation.md) for the tested actions and the [HarmonyOS XComponent accessibility guide](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ndk-accessibility-xcomponent/) for the native provider API.
+For preferences, pass the ability context to `new PlatformWindow(stage, mainWindow, context)`, use the
+`followSystem` font settings in the app configuration, and forward `avaoh_set_accessibility_preferences` as Counter
+does. Read `IOpenHarmonyAccessibilitySettings.AccessibilityPreferences` from `Application.Current.PlatformSettings`
+or `OpenHarmonyHost.AccessibilitySettings`, and subscribe to `AccessibilityPreferencesChanged` when views need to react.
+Applications apply the reported font scales and reduced-animation preference to their UI.
+
+[Avalonia and HarmonyOS API mapping](accessibility.md) · [Device and probe coverage](platform-validation.md)
 
 ### Owned windows
 
