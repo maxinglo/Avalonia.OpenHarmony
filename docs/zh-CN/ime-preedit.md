@@ -8,7 +8,7 @@ HarmonyOS 的 `OH_TextEditorProxy` 通过 `SetPreviewText` 回调发送尚未提
 
 - **范围。** 首次收到 `-1, -1` 时，使用当前选区或插入点。预编辑进行中再次收到 `-1, -1` 时，替换全部预编辑文本。显式范围使用绝对 UTF-16 偏移；预编辑期间，显式范围必须位于当前预览内。起止偏移相同表示在该位置插入。
 - **提交与取消。** `FinishTextPreview` 将当前候选文本作为一次 Avalonia 编辑提交。预编辑期间收到 `InsertText` 时，改为用传入的最终文本替换候选文本并提交。空候选文本清除临时文本；重置、失焦或外部修改也会清除临时显示。密码框和没有 Avalonia `TextPresenter` 的客户端会报告预览不可用。
-- **数据绑定。** Avalonia 12.1.6 自带模板对 presenter 的文本使用双向绑定。显示临时值时，后端短暂暂停绑定；结束临时显示时，恢复当前数据源的值。后端已锁定该 Avalonia 版本，并使用 .NET 9 的 `UnsafeAccessor` 访问 Avalonia 停止绑定的方法。以后升级 Avalonia 时，应保留 Windows 回归测试。
+- **数据绑定。** Avalonia 12.2.1 自带模板对 presenter 的文本使用双向绑定。显示临时值时，后端短暂暂停绑定；结束临时显示时，恢复当前数据源的值。后端已锁定该 Avalonia 版本，并使用 .NET 9 的 `UnsafeAccessor` 调用 Avalonia 的绑定方法 `Stop()` 和 `Start(bool)`。以后升级 Avalonia 时，应保留 Windows 回归测试。
 
 原生编辑器将全选、剪切、复制、粘贴命令路由给获得焦点的 Avalonia 客户端。剪切要求控件可编辑且有选区；复制和剪切会遵守密码与 PIN 的隐私限制。粘贴使用 HarmonyOS 剪贴板授权。输入类型、回车动作及占位提示经原生文本配置传递。HarmonyOS 没有与 Avalonia 的输入建议、大小写、首字母大写或语言区域偏好相对应的设置方法。私有命令需要输入法与应用约定协议。
 
@@ -32,7 +32,7 @@ dotnet run --project tests/ImePreeditProbe/ImeProbe.csproj -- "$out/mock.dll"
 
 启用中文软键盘，点击 Counter 的 **Type here** 输入框，输入一个音节。选词前观察是否有行内预览；接受候选词后，示例日志中的文本长度应有变化。选中已有文本后再试一次，检查替换；再重复一次并移走焦点，检查临时显示是否清除。
 
-在 API 26 x86_64 Huawei_TripleFold 模拟器上，输入 `nu` 后，小艺输入法显示候选字，但 Avalonia 文本框仍显示空值占位提示。选“奴”，再输入 `nuli` 并选“努力”，两次分别提交了 1 和 2 个 UTF-16 代码单元，文本框最终显示“奴努力”。这验证了**系统候选栏和选词上屏**，并不证明该输入法向应用发送了行内预览。原生回调与行内渲染已有 Windows 测试覆盖；设备上对 `SetPreviewText`、选区替换及失焦取消的验证仍待完成。
+在 API 26 x86_64 Huawei_TripleFold 模拟器上运行使用 Avalonia 12.1.6 的 Counter 时，输入 `nu` 后，小艺输入法显示候选字，但 Avalonia 文本框仍显示空值占位提示。选“奴”，再输入 `nuli` 并选“努力”，两次分别提交了 1 和 2 个 UTF-16 代码单元，文本框最终显示“奴努力”。这验证了**系统候选栏和选词上屏**，并不证明该输入法向应用发送了行内预览。原生回调与行内渲染已有 Windows 测试覆盖；设备上对 `SetPreviewText`、选区替换及失焦取消的验证仍待完成。
 
 #### 可选的回调诊断
 

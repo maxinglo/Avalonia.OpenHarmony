@@ -4,7 +4,7 @@
 
 [英文原文：`docs/platform-capabilities.md`](https://github.com/maxinglo/Avalonia.OpenHarmony/blob/main/docs/platform-capabilities.md) · [返回目录](../../README.zh-CN.md#contents)
 
-本表描述 Avalonia 12.1.6 在 HarmonyOS API 26 上的后端。默认宿主嵌入一个 XComponent。可选的窗口化宿主在 `WindowStage` 中提供一个 Avalonia 主窗口，并支持原生从属窗口。
+本表描述 Avalonia 12.2.1 在 HarmonyOS API 26 上的后端。默认宿主嵌入一个 XComponent。可选的窗口化宿主在 `WindowStage` 中提供一个 Avalonia 主窗口，并支持原生从属窗口。下表引用的设备验证基于 Avalonia 12.1.6。
 
 | 接口 | 已实现的功能 | 适用范围与限制 |
 | --- | --- | --- |

@@ -30,7 +30,7 @@
 
 [英文原文：`README.md`](https://github.com/maxinglo/Avalonia.OpenHarmony/blob/main/README.md) · [返回目录](#contents)
 
-Avalonia.OpenHarmony 是一个独立的平台后端，用来在 HarmonyOS API 26 的 ArkUI `XComponent` 中运行 Avalonia 12.1.6。
+Avalonia.OpenHarmony 是一个独立的平台后端，用来在 HarmonyOS API 26 的 ArkUI `XComponent` 中运行 Avalonia 12.2.1。
 
 **关于 AI 维护的说明：** 本仓库几乎所有代码都由 AI 智能体编写和维护。
 
