@@ -2,7 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { unifiedDataChannel, uniformDataStruct, uniformTypeDescriptor } from '@kit.ArkData';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
 
-const fixtureName = 'avalonia-counter-writable.txt';
+const fixtureName = 'avalonia-showcase-writable.txt';
 const fixtureText = 'Writable drag fixture\n';
 
 // Use as Index.ets in a separate Stage application with the 2in1 device type.
@@ -148,7 +148,7 @@ struct HarmonyDragPeer {
           this.startFileDrag(event, true);
           return (): void => this.preview();
         }).onDragEnd((event: DragEvent): void => this.report(event))
-      Text('Drop Counter data here').width('100%').height(64).backgroundColor(0xE0F6E0)
+      Text('Drop Platform Showcase data here').width('100%').height(64).backgroundColor(0xE0F6E0)
         .textAlign(TextAlign.Center)
         .allowDrop([
           uniformTypeDescriptor.UniformDataType.PLAIN_TEXT, uniformTypeDescriptor.UniformDataType.HTML,

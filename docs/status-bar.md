@@ -2,14 +2,14 @@
 
 Opt in through `AppBuilder.With(new OpenHarmonyTrayOptions())`. Register a `StatusBar` from
 `ets/services/StatusBar.ets` in the ArkTS UIAbility and pass a callback to the final
-`registerSystemRequests` parameter, as in Counter's `EntryAbility.ets`. This enables the
+`registerSystemRequests` parameter, as in Platform Showcase's `EntryAbility.ets`. This enables the
 Huawei Desktop Extension Kit for that HAP. Call `StatusBar.stop()` when destroying the window stage
 and unregister the system request handler. After registering a new stage, call `bridge.reportTrayEvent(0n, '')`
 to republish any active icon.
 
 Export `avaoh_report_tray_event(long id, byte* menuCode, int length)` from the NativeAOT application.
 Decode its UTF-8 menu code while the callback is on the stack and call
-`OpenHarmonyHost.ReportTrayEvent`. Counter's `Program.Tray.cs` shows the complete export. The host
+`OpenHarmonyHost.ReportTrayEvent`. Platform Showcase's `Program.Tray.cs` shows the complete export. The host
 delivers icon clicks and menu commands on the Avalonia dispatcher.
 
 Wait for `OpenHarmonyTrayOptions.IsSupportedAsync()` before offering tray controls. It checks the ArkTS
@@ -27,12 +27,7 @@ keyboard shortcut or menu opening event fields. The current API 26 window interf
 exposes native title buttons without an app-defined system window menu. Apps can present a window menu
 inside the Avalonia view through `NativeMenuBar`. [HarmonyOS Window API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/arkts-apis-window-window/)
 
-Counter offers show, update and hide controls. Click the icon in the system status bar to confirm the
-Avalonia click handler and pick a custom right-click item to confirm the menu callback.
-The PC system can display the icon directly in the Dock or in its overflow panel. On the API 26 x86_64
-MateBook Pro emulator, Counter showed the icon, received a left click, and ran Avalonia commands from the
-system menu and submenu. The system displayed the updated hover text and removed and restored the item
-as its visibility changed. [PC acceptance](platform-validation.md#desktop-integrations)
+In the sample, use the tray controls to show, update, and hide the icon. Click it in the system status bar and choose a custom menu item; confirm that the Avalonia handlers run. Availability and presentation depend on HarmonyOS PC support. [Smoke procedure](platform-validation.md#smoke-checks)
 
 [Huawei status bar development guide](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/statusbar-extension-guide/)
  · [Desktop Extension Kit statusBarManager API](https://developer.huawei.com/consumer/en/doc/doccenter-references/api/statusbar-extension-manager/)

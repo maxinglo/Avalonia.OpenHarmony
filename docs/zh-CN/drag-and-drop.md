@@ -2,9 +2,9 @@
 
 # 接收拖入的文本和文件
 
-[英文原文：`docs/drag-and-drop.md`](https://github.com/maxinglo/Avalonia.OpenHarmony/blob/main/docs/drag-and-drop.md) · [返回目录](../../README.zh-CN.md#contents)
+[返回目录](../../README.zh-CN.md#contents)
 
-在 `AvaloniaSurfaceHost({ enableInboundDrop: true })` 中开启接收，并参照 Counter 转发可选的 NativeAOT 导出函数 `avaoh_drag`。在接收拖放的 Avalonia 控件上设置 `DragDrop.AllowDrop`，用标准 Avalonia 路由事件处理拖放。
+在 `AvaloniaSurfaceHost({ enableInboundDrop: true })` 中开启接收，并参照 Platform Showcase 转发可选的 NativeAOT 导出函数 `avaoh_drag`。在接收拖放的 Avalonia 控件上设置 `DragDrop.AllowDrop`，用标准 Avalonia 路由事件处理拖放。
 
 对从属窗口，还须启用注册函数的第 5 个参数：`registerSystemRequests(context, mainWindow, windowStage, enableChildAccessibility, true)`。宿主使用实际 XComponent 实例的令牌分发回调。表面关闭、隐藏、被替换，或拖动进入另一窗口时，释放原拖放目标。模态从属窗口可以接收拖放，其所有者窗口此时禁用输入。
 
@@ -19,13 +19,9 @@ int32_t avaoh_drag(int64_t surface, int32_t phase, double xPx, double yPx,
     int32_t modifiers, int32_t formats, const char* payloadUtf8, int32_t payloadLength);
 ```
 
-`phase` 的 0、1、2、3 分别表示进入、悬停移动、离开和放下。修饰键位与 `RawInputModifiers.KeyboardMask` 一致。V1 宿主收到包含 `texts` 和 `files` 的 UTF-8 JSON。转发扩展指针导出函数的宿主会收到有序 `items`，其中包含更丰富的数据及文件授权。Counter 的导出函数调用 `OpenHarmonyHost.ReceiveDragEffect`，返回 Avalonia 选定的操作。原生调用返回后，ArkTS 宿主关闭它借出的描述符。
+`phase` 的 0、1、2、3 分别表示进入、悬停移动、离开和放下。修饰键位与 `RawInputModifiers.KeyboardMask` 一致。V1 宿主收到包含 `texts` 和 `files` 的 UTF-8 JSON。转发扩展指针导出函数的宿主会收到有序 `items`，其中包含更丰富的数据及文件授权。Platform Showcase 的导出函数调用 `OpenHarmonyHost.ReceiveDragEffect`，返回 Avalonia 选定的操作。原生调用返回后，ArkTS 宿主关闭它借出的描述符。
 
-## 验证
-
-Windows 测试覆盖 Unicode 文本、预览格式、拒绝不支持的操作或 URI、只读描述符保留、流之间相互独立的偏移量，以及调度器繁忙时取消。窗口测试覆盖跨窗口离开、表面替换后拒绝旧令牌，以及模态和后台状态处理。API 26 原生桥接层已针对 x86_64 和 arm64-v8a 编译；x86_64 Counter 集成了实际的 NativeAOT 导出函数及 ArkTS 接收端。
-
-PC 环境中，独立 ArkUI 测试应用和 Counter 通过鼠标交换了文本、HTML 和网页链接。Counter 成功读取只授予 READ 的文件；源应用授予 WRITE 后，它也成功写入了第二个文件。源应用仅在第二个文件中看到写入标记。独立测试页面位于 `tests/TextDragSourceProbe/HarmonyDragPeer.ets`。
+API 26 PC 模拟器已在 Platform Showcase 与独立 ArkUI 应用之间检查文本、HTML、网页链接和授权文件。文件能否写入取决于系统授予的 WRITE 策略及 FileKit 检查结果；ARM64 设备上的实际拖放仍需在目标设备复核。
 
 ## 发起拖放
 

@@ -1,6 +1,6 @@
 # Third-party software
 
-The Counter HAP provides these documents offline under `resources/rawfile/licenses/` and
+The Platform Showcase HAP provides these documents offline under `resources/rawfile/licenses/` and
 `resources/rawfile/graphics-licenses/`.
 
 - Avalonia 12.2.1 provides controls, renderer integration, text shaping and the Simple theme. Its MIT license and notices
@@ -8,11 +8,10 @@ The Counter HAP provides these documents offline under `resources/rawfile/licens
   same source revision. [Avalonia license](https://github.com/AvaloniaUI/Avalonia/blob/f82550b9cd828c89a362de308cf57e433b6f147f/licence.md)
   [Avalonia notices](https://github.com/AvaloniaUI/Avalonia/blob/f82550b9cd828c89a362de308cf57e433b6f147f/NOTICE.md)
 - MicroCom.Runtime 0.11.7 supplies COM interop types referenced by Avalonia. [MicroCom MIT license](https://github.com/kekekeks/MicroCom/blob/cd2fa3c89525fbe7b46bd13f9ec8c77bd829e815/LICENSE)
-- The Counter and its C++ bridge are distributed under the Avalonia.OpenHarmony repository's [MIT license](LICENSE).
-- The Counter uses the OpenHarmony .NET runtime pack at commit `9114affc54e9d7d94246708b841ec7f037119ea6` and the
+- The Platform Showcase and its C++ bridge are distributed under the Avalonia.OpenHarmony repository's [MIT license](LICENSE).
+- The Platform Showcase uses the OpenHarmony .NET runtime pack at commit `9114affc54e9d7d94246708b841ec7f037119ea6` and the
   Microsoft .NET runtime pack resolved by the SDK. The vendored OpenHarmony CoreLib identifies itself as .NET 9.0.2.
-  The original .NET 9.0.2 MIT license and third-party notices also match the files in both tested Microsoft .NET 9.0.23
-  Linux musl runtime packs byte for byte. The build includes the Microsoft pack's own notices when the files differ.
+  The build includes the runtime pack license and third-party notices that apply to the resolved packages.
   [OpenHarmony .NET](https://gitcode.com/OpenHarmonyPCDeveloper/ohos_net-opensource)
   [.NET license](https://github.com/dotnet/runtime/blob/v9.0.2/LICENSE.TXT)
   [.NET notices](https://github.com/dotnet/runtime/blob/v9.0.2/THIRD-PARTY-NOTICES.TXT)

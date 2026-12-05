@@ -2,7 +2,7 @@
 
 # 在 HAP 中接入 Avalonia
 
-[英文原文：`docs/integration.md`](https://github.com/maxinglo/Avalonia.OpenHarmony/blob/main/docs/integration.md) · [返回目录](../../README.zh-CN.md#contents)
+[返回目录](../../README.zh-CN.md#contents)
 
 1. 在 NativeAOT 应用中引用 `src/Avalonia.OpenHarmony/Avalonia.OpenHarmony.csproj`。按常规方式构建 `AppBuilder`，将创建它的工厂函数以及原生帧回调、错误回调传给 `OpenHarmonyHost`。在 `Application.OnFrameworkInitializationCompleted` 中设置 `ISingleViewApplicationLifetime.MainView`。
 2. 使用 `UnmanagedCallersOnly` 从 NativeAOT 库导出 `avaoh_resize`、`avaoh_destroy` 和 `avaoh_touch`，并将调用转发给宿主。示例的 `Program.cs` 给出了函数签名，以及与之配套的 `avaoh_present`、`avaoh_report` 导入声明。
@@ -23,19 +23,19 @@
 
 ## 系统输入法
 
-将提供原生窗口 ID 的函数作为宿主构造函数的第 4 个参数，即可启用 HarmonyOS 输入法。在加载 XComponent 页面前，从 ArkTS 调用 `configureInputMethod(windowStage.getMainWindowSync().getWindowProperties().id)`。Counter 通过 `avaoh_ime_window_id` 读取 ID。Avalonia 文本客户端获得焦点时，后端连接原生编辑器；失焦或表面销毁时断开连接。
+将提供原生窗口 ID 的函数作为宿主构造函数的第 4 个参数，即可启用 HarmonyOS 输入法。在加载 XComponent 页面前，从 ArkTS 调用 `configureInputMethod(windowStage.getMainWindowSync().getWindowProperties().id)`。Platform Showcase 通过 `avaoh_ime_window_id` 读取 ID。Avalonia 文本客户端获得焦点时，后端连接原生编辑器；失焦或表面销毁时断开连接。
 
 后端将已提交的 UTF-16 文本、删除操作、选区变化和回车转发给 Avalonia。普通文本框会向输入法提供插入点和周围文本；启用 Avalonia 的敏感文本或密码选项后，不再共享周围文本。见 [HarmonyOS 原生输入法指南](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/use-inputmethod-in-custom-edit-box-ndk/)。
 
 ## 窗口生命周期、主题与显示器
 
-Counter 的 `PlatformWindow.ets` 转发窗口显示、隐藏和焦点变化；UIAbility 单独转发应用进入前台或后台的事件。窗口隐藏或 UIAbility 进入后台时，Avalonia 暂停嵌入式渲染器，但保留视图。窗口不再活动时清除输入焦点。应用可通过 `Application.TryGetFeature<IActivatableLifetime>()` 订阅 `Background` 类型的激活状态变化。见 [HarmonyOS 窗口生命周期](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/window-lifecycle/)。
+Platform Showcase 的 `EntryAbility.ets` 转发窗口显示、隐藏和焦点变化；UIAbility 单独转发应用进入前台或后台的事件。窗口隐藏或 UIAbility 进入后台时，Avalonia 暂停嵌入式渲染器，但保留视图。窗口不再活动时清除输入焦点。应用可通过 `Application.TryGetFeature<IActivatableLifetime>()` 订阅 `Background` 类型的激活状态变化。见 [HarmonyOS 窗口生命周期](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/window-lifecycle/)。
 
 UIAbility 的颜色模式配置决定初始主题，后续变化会更新 Avalonia 的 `IPlatformSettings`。应用要跟随系统主题，应使用 `ThemeVariant.Default`。Native Display Manager 提供显示器的主屏标记、边界、像素密度和方向。结合宿主窗口和 XComponent 的偏移量，可在屏幕坐标与客户区坐标之间转换。系统无法报告可用工作区时，以显示器边界代替。见 [Native Display Manager](https://developer.huawei.com/consumer/en/doc/harmonyos-references/capi-oh-display-manager-h/)。
 
 ArkUI 入口页将同步回调 `onBackPress` 转给 `TopLevel.BackRequested`。处理函数可设置 `Handled` 以覆盖系统默认返回行为。处理函数应尽快返回，不要在 Avalonia 线程上同步等待 ArkUI。若请求在 150 ms 内尚未开始处理，则交还 ArkUI 执行默认导航；若已开始，桥接层会在到达时限时将请求标记为已处理，以免导航两次。见 [ArkUI 入口页生命周期](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-custom-component-lifecycle/)。
 
-可选 NativeAOT 导出函数见示例 `Program.Platform.cs`。窗口化宿主支持隶属于其 `WindowStage` 的原生子窗口。本篇英文原文将应用主动切换前后台、系统强调色和系统字体缩放列为待办。**译注：** [平台接口对照表](platform-capabilities.md#chap-platform-capabilities)及[验证记录](platform-validation.md#chap-platform-validation)已单独记载 PC 端成功读取系统强调色；不要把这三项都理解为尚未实现。
+可选 NativeAOT 导出函数见示例 `Program.Platform.cs`。窗口化宿主支持隶属于其 `WindowStage` 的原生子窗口。应用主动切换前后台仍受系统限制。系统强调色由平台设置提供，字体倍率见下方的无障碍偏好接口。
 
 ## 安全区与输入面板
 
@@ -47,11 +47,11 @@ ArkUI 入口页将同步回调 `onBackPress` 转给 `TopLevel.BackRequested`。�
 
 ## 无障碍
 
-Counter 的无障碍选项属于实验功能，默认关闭。该选项与系统无障碍服务同时启用后，XComponent 旁一个独立、不参与绘制的 ArkUI 节点会向系统提供无障碍语义。Avalonia 调度器为可见的自动化对等对象生成快照，包含角色、名称、边界、启用状态、焦点状态和可否执行 `Invoke`。边界以相对于该 `CustomNode` 的物理像素表示。ArkUI 查询缓存的快照，并在返回屏幕坐标时应用宿主变换。`Invoke` 操作调度回 Avalonia；宿主重新核对当前表面的注册信息和节点后，才调用 `IInvokeProvider`。
+Platform Showcase 默认启用主窗口和原生从属窗口的无障碍。在自有应用的 `AvaloniaSurfaceHost` 上设置 `enableAccessibility: true`，并将 `registerSystemRequests` 的第四个参数 `enableChildAccessibility` 设为 `true`。系统无障碍服务运行时，每块表面通过独立的 ArkUI CustomNode 提供语义快照。边界以表面本地物理像素表示。动作交给 Avalonia 调度器后，会再次检查表面代次和节点状态。
 
-在 `AvaloniaSurfaceHost` 上设置 `enableAccessibility: true`，并启用 HarmonyOS 无障碍服务。应用库可参照 Counter 导出 `avaoh_accessibility_configure` 和 `avaoh_accessibility_invoke`。要支持滚动，再导出 `avaoh_accessibility_action`，将 `surface`、`registration`、`id` 和 `OpenHarmonyAccessibilityAction` 转发到 `OpenHarmonyHost.InvokeAccessibility`。仅有前两个导出函数时，按钮的 `Invoke` 仍可工作。
+参照 [Platform Showcase 的导出函数](../../samples/PlatformShowcase/Program.Platform.cs) 导出 `avaoh_accessibility_configure` 和 `avaoh_accessibility_action_v2`。在回调内复制 UTF-8 文本参数，再将 `OpenHarmonyAccessibilityActionRequest` 交给 `OpenHarmonyHost.InvokeAccessibility`。旧应用的点击与滚动导出仍兼容。
 
-可见、已启用且按物理长度计量视口的 `ScrollViewer` 会公布可用的向前、向后翻页操作，并以物理像素报告位置。向前翻页优先使用有溢出的纵轴，否则使用横轴。按逻辑项目数计量的视口没有可通过此接口报告的像素偏移。关闭无障碍或替换表面时，桥接层清空快照。已测操作见[平台验证记录](platform-validation.md#chap-platform-validation)；原生提供程序 API 见 [XComponent 无障碍指南](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ndk-accessibility-xcomponent/)。
+要读取系统字体、减少动画、屏幕朗读和触控引导偏好，将 ability context 传给 `new PlatformWindow(stage, mainWindow, context)`，在应用配置中设置跟随系统字体，并转发 `avaoh_set_accessibility_preferences`。应用可从 `Application.Current.PlatformSettings` 转为 `IOpenHarmonyAccessibilitySettings`，或从 `OpenHarmonyHost.AccessibilitySettings` 读取快照和变化通知。字体倍率和过渡动效由应用使用这些偏好。 [双端 API 对照](accessibility.md) · [平台验证记录](platform-validation.md#chap-platform-validation)
 
 ## 从属窗口
 
@@ -63,4 +63,4 @@ Counter 的无障碍选项属于实验功能，默认关闭。该选项与系统
 
 默认使用软件帧缓冲区。要启用 Skia 的 OpenGL ES 渲染器，在 `AppBuilder` 上添加 `With(new OpenHarmonyRenderingOptions { UseEgl = true })`。嵌入视图、窗口化主窗口和原生从属窗口均可使用。每个窗口的渲染路径绑定自己的当前 XComponent；若其中一个窗口的 EGL 路径失败，只将该窗口切回软件渲染，保留原 Avalonia 窗口。创建新表面后可再次尝试 EGL。
 
-构建 Counter 时，向 `scripts/Build-Counter.ps1` 传入 `-UseEgl` 或 `-Windowed -UseEgl`。对应的包分别写入 `egl` 或 `windowed/egl` 子目录。在 HarmonyOS 的 `AvaloniaOHOS` 日志标签下，`Presented Avalonia EGL frame` 条目会包含表面令牌。
+构建 Platform Showcase 时，向 `scripts/Build-PlatformShowcase.ps1` 传入 `-UseEgl` 或 `-Windowed -UseEgl`。对应的包分别写入 `egl` 或 `windowed/egl` 子目录。在 HarmonyOS 的 `AvaloniaOHOS` 日志标签下，`Presented Avalonia EGL frame` 条目会包含表面令牌。

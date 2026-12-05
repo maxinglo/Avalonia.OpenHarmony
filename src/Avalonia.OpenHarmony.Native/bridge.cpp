@@ -69,6 +69,10 @@ struct AppLibrary {
         accessibilityConfigure = reinterpret_cast<decltype(accessibilityConfigure)>(dlsym(handle, "avaoh_accessibility_configure"));
         accessibilityInvoke = reinterpret_cast<decltype(accessibilityInvoke)>(dlsym(handle, "avaoh_accessibility_invoke"));
         accessibilityAction = reinterpret_cast<decltype(accessibilityAction)>(dlsym(handle, "avaoh_accessibility_action"));
+        accessibilityActionV2 = reinterpret_cast<decltype(accessibilityActionV2)>(
+            dlsym(handle, "avaoh_accessibility_action_v2"));
+        setAccessibilityPreferences = reinterpret_cast<decltype(setAccessibilityPreferences)>(
+            dlsym(handle, "avaoh_set_accessibility_preferences"));
     }
 
     // Keep the NativeAOT library loaded for the process lifetime.
@@ -105,6 +109,8 @@ struct AppLibrary {
     accessibility::Configure accessibilityConfigure = nullptr;
     accessibility::Invoke accessibilityInvoke = nullptr;
     accessibility::Action accessibilityAction = nullptr;
+    accessibility::ActionV2 accessibilityActionV2 = nullptr;
+    void (*setAccessibilityPreferences)(double, double, int32_t, int32_t, int32_t, const char*) = nullptr;
 
     bool ready() const { return resize != nullptr && destroy != nullptr && touch != nullptr; }
 };
@@ -674,12 +680,41 @@ napi_value ConfigureAccessibility(napi_env env, napi_callback_info info)
         } else {
             auto& app = App();
             result = accessibility::Attach(env, args[2], token, app.accessibilityConfigure, app.accessibilityInvoke,
-                app.accessibilityAction);
+                app.accessibilityAction, app.accessibilityActionV2);
         }
     }
     napi_value value;
     napi_create_int32(env, result, &value);
     return value;
+}
+
+napi_value SetAccessibilityPreferences(napi_env env, napi_callback_info info)
+{
+    size_t count = 6;
+    napi_value args[6];
+    double fontSize, fontWeight;
+    int32_t reduced, screenReader, touchGuide;
+    if (napi_get_cb_info(env, info, &count, args, nullptr, nullptr) != napi_ok || count < 5 ||
+        napi_get_value_double(env, args[0], &fontSize) != napi_ok ||
+        napi_get_value_double(env, args[1], &fontWeight) != napi_ok ||
+        napi_get_value_int32(env, args[2], &reduced) != napi_ok ||
+        napi_get_value_int32(env, args[3], &screenReader) != napi_ok ||
+        napi_get_value_int32(env, args[4], &touchGuide) != napi_ok ||
+        !std::isfinite(fontSize) || (fontSize != -1 && fontSize <= 0) ||
+        !std::isfinite(fontWeight) || (fontWeight != -1 && fontWeight <= 0) ||
+        reduced < -1 || reduced > 1 || screenReader < -1 || screenReader > 1 || touchGuide < -1 || touchGuide > 1)
+        return Error(env, "Invalid accessibility preferences.");
+
+    char language[256] = {};
+    if (count >= 6) {
+        size_t length = 0;
+        if (napi_get_value_string_utf8(env, args[5], nullptr, 0, &length) != napi_ok || length >= sizeof(language) ||
+            napi_get_value_string_utf8(env, args[5], language, sizeof(language), &length) != napi_ok)
+            return Error(env, "Invalid accessibility language tag.");
+    }
+    if (const auto callback = App().setAccessibilityPreferences)
+        callback(fontSize, fontWeight, reduced, screenReader, touchGuide, language);
+    return nullptr;
 }
 
 napi_value SupportsTitleBar(napi_env env, napi_callback_info)
@@ -948,6 +983,8 @@ napi_value Init(napi_env env, napi_value exports)
         {"updateSurface", nullptr, UpdateSurface, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"closeSurface", nullptr, CloseSurface, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"configureAccessibility", nullptr, ConfigureAccessibility, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"setAccessibilityPreferences", nullptr, SetAccessibilityPreferences, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
         {"touch", nullptr, Touch, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"pointer", nullptr, Pointer, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"key", nullptr, Key, nullptr, nullptr, nullptr, napi_default, nullptr},

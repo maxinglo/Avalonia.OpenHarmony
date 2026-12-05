@@ -28,14 +28,14 @@ disables its owner's input while the dialog is open.
 - Export `avaoh_update_child_surface`, `avaoh_close_child_surface`, `avaoh_report_child_frame`,
   `avaoh_report_child_event`, and `avaoh_request_child_close` from the NativeAOT application.
   Key `0` carries stage notifications and geometry, including events before the first
-  XComponent surface is created. Counter implements these callbacks in `samples/Counter/Program.Windows.cs`.
+  XComponent surface is created. The NativeAOT entry points are in `samples/PlatformShowcase/Program.Windows.cs`; the window UI is in `samples/PlatformShowcase/ShowcaseApp.Windows.cs`.
 - For extended stage title bars, also export `avaoh_report_title_bar` and `avaoh_title_bar_press`
-  as in the same Counter file. These two exports are optional for existing hosts.
+  as in `samples/PlatformShowcase/Program.Windows.cs`. These two exports are optional for existing hosts.
 - To provide child safe area and fixed-keyboard occlusion, export `avaoh_set_child_avoid_area`
-  as in `samples/Counter/Program.Insets.cs`.
-- Run the Counter build with `-Windowed`. The HAP is placed in the `windowed` subdirectory
-  for its ABI and build mode. Use the counter and move/resize commands in the modal dialog,
-  then select **Return dialog result** and check the main counter remains interactive.
+  as in `samples/PlatformShowcase/Program.Insets.cs`.
+- Run the Platform Showcase build with `-Windowed`. The HAP is placed in the `windowed` subdirectory
+  for its ABI and build mode. Use the sample and move/resize commands in the modal dialog,
+  then select **Return dialog result** and check the main window remains interactive.
 
 The windowed host uses software framebuffers by default and can opt into EGL per XComponent.
 Window decorations and availability depend on the device's window mode. A device that
@@ -67,12 +67,6 @@ an Avalonia grip using the SDK resize and move calls. System edge dragging uses 
 The public window API provides no per-window Dock visibility or dynamic bitmap icon setter.
 [Window API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/arkts-apis-window-window/)
 · [Topmost permission](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/permissions-for-all/#ohospermissionwindow_topmost)
-
-In the windowed Counter, the **Stage minimize**, **Stage maximize**, **Stage normal**,
-**Stage fullscreen**, **Stage resize**, and **Stage caption policy** controls issue those requests.
-Counter logs observed state, position, client and frame sizes, and both the managed and native
-window identities. `tests/LifecycleProbe` covers managed notification and surface replacement;
-the ArkTS `WindowCloseProbe` also checks desktop request routing with injected native behavior.
 
 ## Popup and transparency
 
@@ -112,7 +106,7 @@ extended. Turning the extension off restores the native button color mode.
 
 Call `Window.BeginMoveDrag(args)` from the primary `PointerPressed` handler of a drag
 region inside the extended title area of a floating stage. Keep interactive controls
-outside that region. HarmonyOS takes over the window move. In Counter, **Toggle title
+outside that region. HarmonyOS takes over the window move. In Platform Showcase, **Toggle title
 bar extension** enables the custom title and **Title action** demonstrates an interactive
 Avalonia control beside the drag region. Toggling the hint off restores the ordinary
 system title bar.
@@ -127,7 +121,7 @@ applies its own limits as well. `CanResize` controls native edge dragging.
 `WindowDecorations` selects the title bar at creation. When the window has a native
 title bar, changes to this property call `setWindowDecorVisible` and reapply the
 current resizing policy. These operations depend on the device and window mode.
-The Counter's **Open constrained window** fixture starts with minimum and maximum
+The Platform Showcase's **Open constrained window** fixture starts with minimum and maximum
 dimensions and edge dragging disabled. Its buttons toggle the resize policy and the title bar.
 **Focus owner** requests focus for the main stage while the owned window is active.
 [HarmonyOS Window API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/arkts-apis-window-window/)
@@ -158,41 +152,9 @@ modes, a child must match the main window's frame for the OS to supply areas. Th
 asks modal windows to enable avoidance and continues opening the window if HarmonyOS
 rejects that request. [HarmonyOS Window API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/arkts-apis-window-window/)
 
-On Windows, run `dotnet run --project tests/ChildInsetsProbe` to exercise the hosted
-Avalonia windows with injected native geometry. For a device check, focus the Counter
-child's TextBox and follow the `Input pane` and `Safe area` messages in HiLog.
+## On-device checks
 
-In the combined API 26 x86_64 Counter build, the owned window kept system focus when its
-TextBox attached to the native input method. Its input pane reported open with an empty
-occlusion rectangle. The owned window stood above the fixed keyboard area reported for the
-main window. An overlapping fixed keyboard in a window mode that supplies child avoid areas
-still needs a device check. The Windows probe covers overlapping child geometry.
-
-## Verification
-
-A Windows probe exercised a real Avalonia owner and child with separate Skia frames,
-modal input blocking, a typed dialog result, owner reactivation, platform-driven close,
-and survival of the owner when its surface is replaced. The x86_64 API 26 Counter HAP
-includes the real NativeAOT and ArkTS bridges. On Huawei_TripleFold, the Avalonia modal dialog
-presented a separate 1208 × 863 frame while the owner presented at 3184 × 1872. A real tap
-incremented the child counter. The same interaction on the owner had no effect while the
-dialog was open. Closing the child returned 1 to its caller and restored the owner input.
-A modeless owned window also presented a separate frame. It moved to physical position
-1036,529, resized from about 420 to 500 DIP wide, closed, and left the owner interactive.
-
-In the integrated Counter, the child TextBox attached the HarmonyOS input method to the
-child window ID reported by WindowManager. The keyboard opened while that window held focus.
-In the accessibility-enabled
-HAP, both open surfaces registered successfully under ScreenReader. Activating the
-main button through ScreenReader incremented its counter. An API 26 x86_64 experiment
-then verified activation in a moved child window. The same result was reproduced with the production bridge. A single touch focused the child
-counter button. Double-touching a blank area invoked that button and changed the
-child count to 1.
-
-The final close-fix HAP repeated the normal modal and modeless flows. The modal child
-presented its own frame, ignored owner touches, accepted one child tap, and returned 1.
-The owner accepted another tap after the modal close. The modeless child then opened,
-closed, and left the owner interactive.
+Build with `-Windowed`. Open an owned window and focus its text field; confirm the system keyboard attaches while that child has focus. Open a modal dialog and confirm owner input is blocked until the dialog closes. Then close a modeless child and confirm the owner remains usable. ScreenReader behavior depends on an enabled system accessibility service.
 
 ## Window closure
 
@@ -204,17 +166,5 @@ the child is hidden or no longer modal, the owner can accept input while cleanup
 continues. The Stage itself belongs to UIAbility. Closing its managed Window prevents
 that same stage from reopening during a surface resize. A new WindowStage starts a
 new managed owner.
-
-The closure regression probes cover failed show cleanup, repeated destroy rejection,
-retry, fallback hide and modality, and destruction during a stage change. The Windows
-Avalonia probe also exercises stale ScreenReader actions during modality. These failure
-paths were verified by injection. The emulator smoke test used normal window closure.
-Run the
-ArkTS service probe with the TypeScript compiler supplied by the DevEco API 26 SDK.
-
-```powershell
-$typescript = Join-Path $DevEcoRoot 'sdk/default/openharmony/ets/build-tools/ets-loader/node_modules/typescript/lib/typescript.js'
-node tests/WindowCloseProbe/CloseProbe.cjs $typescript
-```
 
 [HarmonyOS WindowStage API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/arkts-apis-window-windowstage/)

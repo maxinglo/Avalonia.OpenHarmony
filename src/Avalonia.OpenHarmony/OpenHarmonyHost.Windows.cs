@@ -131,12 +131,14 @@ public sealed partial class OpenHarmonyHost
                 Content = _lifetime.MainView
             };
             _stageRoot.Show();
+            RefreshAccessibility(token);
             route.Window.ReportFocus(_applicationForeground && _windowFocused);
             RefreshRendering();
             return;
         }
         if (UpdateRouteSurface(_stageRoute, token, width, height, scaling))
         {
+            RefreshAccessibility(token);
             UpdateSurfaceOrigin();
             RefreshWindowInsets();
             RefreshRendering();
@@ -150,6 +152,8 @@ public sealed partial class OpenHarmonyHost
         if (token != route.Token)
         {
             CancelInboundDrag(route.Token);
+            if (route.Window.IsStage && route.Token != 0)
+                CloseAccessibility(route.Token);
             route.Window.Surface.SetEglWindow(TryAcquireRouteEglWindow(route, token, width, height, scaling));
         }
         Volatile.Write(ref route.Token, token);
@@ -243,6 +247,7 @@ public sealed partial class OpenHarmonyHost
             ResetChildInsets(route);
         }
         _childSurfaces[token] = route;
+        RefreshAccessibility(token);
         RefreshChildInsets(route);
         RefreshChildInputMethod(route);
     });

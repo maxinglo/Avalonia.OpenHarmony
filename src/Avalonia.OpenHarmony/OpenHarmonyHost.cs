@@ -142,6 +142,7 @@ public sealed partial class OpenHarmonyHost
             _root = new EmbeddableControlRoot(_topLevel);
             _root.Content = _lifetime.MainView;
             _root.Prepare();
+            RefreshAccessibility(surface);
             RefreshRendering();
         }
         catch
@@ -162,7 +163,7 @@ public sealed partial class OpenHarmonyHost
         var scaling = topLevel.RenderScaling;
         var offset = _surfaceOffset;
         var hasOffset = _hasSurfaceOffset;
-        CloseSurface();
+        CloseSurface(keepAccessibility: true);
         _surfaceOffset = offset;
         _hasSurfaceOffset = hasOffset;
         OpenSurface(surface, size.Width, size.Height, scaling);
@@ -181,12 +182,15 @@ public sealed partial class OpenHarmonyHost
                 CloseSurface();
         });
 
-    private void CloseSurface()
+    private void CloseSurface(bool keepAccessibility = false)
     {
         if (_topLevel is { } topLevel)
         {
             CancelInboundDrag(topLevel.Surface);
-            CloseAccessibility(topLevel.Surface);
+            if (keepAccessibility)
+                SuspendAccessibility(topLevel.Surface);
+            else
+                CloseAccessibility(topLevel.Surface);
         }
         if (_root != null)
         {

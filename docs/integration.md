@@ -4,7 +4,7 @@
    `AppBuilder` as usual and pass its factory to `OpenHarmonyHost` along with the native frame and error callbacks. Set
    `ISingleViewApplicationLifetime.MainView` in `Application.OnFrameworkInitializationCompleted`.
 2. Expose `avaoh_resize`, `avaoh_destroy`, and `avaoh_touch` from the NativeAOT library using `UnmanagedCallersOnly`.
-   Forward them to the host. The sample's `Program.cs` shows the signatures and the matching `avaoh_present` and
+   Forward them to the host. The sample's [`Program.cs`](../samples/PlatformShowcase/Program.cs) shows the signatures and the matching `avaoh_present` and
    `avaoh_report` imports.
 3. Set the CMake cache variable `AVALONIA_OHOS_APP_LIBRARY` to your NativeAOT shared object filename and include
    `src/Avalonia.OpenHarmony.Native` with `add_subdirectory`. The resulting ArkTS module is
@@ -43,7 +43,7 @@ HarmonyOS PCs can host an Avalonia tray icon and its native context menu. [Statu
 
 Pass a native window ID provider as the fourth constructor argument to enable the HarmonyOS input method. Call
 `configureInputMethod(windowStage.getMainWindowSync().getWindowProperties().id)` from ArkTS before loading the
-XComponent page. The Counter application reads the ID through `avaoh_ime_window_id`. The backend attaches a native
+XComponent page. The Platform Showcase application reads the ID through `avaoh_ime_window_id`. The backend attaches a native
 editor when an Avalonia text client gains focus and detaches on focus loss or surface destruction.
 
 The backend forwards committed UTF-16 text, deletion, selection changes, and Enter to Avalonia. It sends the caret and
@@ -53,7 +53,7 @@ sharing. [HarmonyOS native input method guide](https://developer.huawei.com/cons
 
 ### Window lifecycle, theme and displays
 
-The Counter's `PlatformWindow.ets` forwards window show, hide and focus changes. The ability forwards application
+The Platform Showcase's `PlatformWindow.ets` forwards window show, hide and focus changes. The ability forwards application
 foreground and background separately. Avalonia pauses the embedded renderer while the window is hidden or the ability
 is backgrounded. It keeps the view alive and clears input focus when the window becomes inactive. Applications can
 subscribe to `Application.TryGetFeature<IActivatableLifetime>()` for activation changes of kind
@@ -73,8 +73,8 @@ begun, the bridge consumes the request at its deadline to avoid a second
 navigation. [ArkUI entry page lifecycle](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-custom-component-lifecycle/)
 
 The sample's `Program.Platform.cs` shows the optional NativeAOT exports. The windowed host supports native child
-windows owned by its stage. Application-driven foreground and background commands, color accents and system font scale
-remain pending.
+windows owned by its stage. Application-driven foreground and background commands remain pending. System font
+preferences are available through the app-facing accessibility settings below.
 
 ### Safe areas and input pane
 
@@ -101,25 +101,22 @@ geometry. [HarmonyOS window system bars](https://developer.huawei.com/consumer/e
 
 ### Accessibility
 
-Counter contains an experimental accessibility option, disabled by default. When that option and the HarmonyOS
-accessibility service are enabled, an independent, non-drawing ArkUI node exposes the semantics beside the XComponent.
-The Avalonia dispatcher publishes a snapshot of visible automation peers with roles, names, bounds, enabled state,
-focus state, and Invoke capability. The bounds use physical pixels relative to the non-drawing CustomNode. ArkUI
-applies the host transform when returning screen coordinates. Its queries read the cached snapshot. Invoke is
-dispatched back to Avalonia, where the host checks the active surface registration and node again before calling
-`IInvokeProvider`.
+Platform Showcase enables accessibility for its main surface and native child windows. Set `enableAccessibility: true` on
+`AvaloniaSurfaceHost` and pass `enableChildAccessibility: true` as the fourth argument of `registerSystemRequests`
+for owned windows. While a system accessibility service is active, the host exposes each surface through an
+independent ArkUI CustomNode. Its cached snapshot uses local physical coordinates. The Avalonia dispatcher validates
+the active surface and node again when applying an action.
 
-Set `enableAccessibility: true` on `AvaloniaSurfaceHost` and enable a HarmonyOS accessibility service.
-Application libraries opt in by exporting `avaoh_accessibility_configure` and `avaoh_accessibility_invoke`, as Counter
-does. Export `avaoh_accessibility_action` to enable scroll callbacks. Forward its `surface`, `registration`, `id`,
-and `OpenHarmonyAccessibilityAction` to `OpenHarmonyHost.InvokeAccessibility`. The two original exports continue
-to provide button Invoke.
+Export `avaoh_accessibility_configure` and `avaoh_accessibility_action_v2` from the NativeAOT app, following
+[Platform Showcase's exports](../samples/PlatformShowcase/Program.cs). Copy the UTF-8 text argument during the callback and forward an
+`OpenHarmonyAccessibilityActionRequest` to `OpenHarmonyHost.InvokeAccessibility`. The legacy invoke and scroll
+exports still support existing hosts.
 
-A visible, enabled `ScrollViewer` with a physical viewport advertises the available forward and backward page
-actions and publishes its position in physical pixels. Forward uses the vertical axis when it has overflow and
-uses the horizontal axis otherwise. A viewport based on logical item units has no pixel offset to publish through
-this interface.
-The bridge clears the snapshot when accessibility is disabled or the surface is replaced. See the [platform verification matrix](platform-validation.md) for the tested actions and the [HarmonyOS XComponent accessibility guide](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ndk-accessibility-xcomponent/) for the native provider API.
+For preferences, pass the ability context to `new PlatformWindow(stage, mainWindow, context)`, use the
+`followSystem` font settings in the app configuration, and forward `avaoh_set_accessibility_preferences` as Platform Showcase
+does. Read `IOpenHarmonyAccessibilitySettings.AccessibilityPreferences` from `Application.Current.PlatformSettings`
+or `OpenHarmonyHost.AccessibilitySettings`, and subscribe to `AccessibilityPreferencesChanged` when views need to react.
+Applications apply the reported font scales and reduced-animation preference to their UI.
 
 ### Owned windows
 
@@ -134,6 +131,6 @@ This works with the embedded view, windowed stage and native owned windows. Each
 binds its current XComponent, and a route-specific EGL failure returns that route to software while
 retaining its Avalonia window. A new surface can retry EGL.
 
-Run `scripts/Build-Counter.ps1` with `-UseEgl` or `-Windowed -UseEgl` to enable the same request.
+Run `scripts/Build-PlatformShowcase.ps1` with `-UseEgl` or `-Windowed -UseEgl` to enable the same request.
 The package is placed in the `egl` or `windowed/egl` subdirectory. On HarmonyOS, a
 `Presented Avalonia EGL frame` entry includes the surface token under the `AvaloniaOHOS` log tag.
