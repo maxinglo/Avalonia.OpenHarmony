@@ -14,10 +14,10 @@ The committed `TextBox.Text` and its data bindings retain their original value w
   An empty candidate clears the provisional text. Reset, blur, and external changes clear the
   temporary display. Password fields and clients without an Avalonia `TextPresenter` report
   that preview is unavailable.
-- Stock Avalonia 12.1.6 templates bind the presenter's text in both directions. The display
+- Stock Avalonia 12.2.1 templates bind the presenter's text in both directions. The display
   override pauses the binding briefly when setting a temporary value and restores the
   current source when releasing it. The backend already pins this Avalonia version.
-  The override uses .NET 9's `UnsafeAccessor` for Avalonia's binding stop method.
+  The override uses .NET 9's `UnsafeAccessor` to call Avalonia's `Stop()` and `Start(bool)` binding methods.
   Keep the Windows probe in the upgrade checks for future Avalonia versions.
 
 The native editor routes Select All, Cut, Copy and Paste to the focused Avalonia
@@ -55,8 +55,8 @@ With the Chinese software keyboard active, focus **Type here** in Counter and ty
 Check the visible provisional text before choosing a candidate. The sample's text length log
 should show a change when the candidate is accepted. Repeat with a selection and check
 replacement, then repeat and move focus to verify that the provisional display clears.
-On the API 26 x86_64 Huawei_TripleFold emulator, the Xiaoyi Chinese keyboard offered a
-candidate for nu while Avalonia still displayed the empty placeholder. Selecting 奴
+On the API 26 x86_64 Huawei_TripleFold emulator, the Avalonia 12.1.6 Counter still
+displayed its empty placeholder when the Xiaoyi keyboard offered a candidate for nu. Selecting 奴
 and then entering nuli and selecting 努力 produced commits of one and two UTF-16
 units. The control displayed 奴努力. This confirms the system candidate bar and final
 text delivery. The keyboard did not expose an inline preview in this trial. The native

@@ -810,13 +810,16 @@ internal sealed unsafe partial class NativeTextInput : ITextInputMethodImpl, IDi
             }
             finally
             {
-                binding.Start();
+                StartBinding(binding, produceValue: true);
             }
         }
 
-        // The backend pins Avalonia 12.1.6. UnsafeAccessor lets NativeAOT resolve the matching member.
+        // Pin Avalonia to the exact version in Directory.Build.props so NativeAOT can resolve both binding methods.
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Stop")]
         private static extern void StopBinding(UntypedBindingExpressionBase binding);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Start")]
+        private static extern void StartBinding(UntypedBindingExpressionBase binding, bool produceValue);
 
         private sealed class DisplayOverride(IDisposable value, UntypedBindingExpressionBase binding) : IDisposable
         {
@@ -827,7 +830,7 @@ internal sealed unsafe partial class NativeTextInput : ITextInputMethodImpl, IDi
                 if (binding.IsRunning)
                 {
                     StopBinding(binding);
-                    binding.Start();
+                    StartBinding(binding, produceValue: true);
                 }
                 value.Dispose();
             }

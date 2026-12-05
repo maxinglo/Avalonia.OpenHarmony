@@ -3,11 +3,11 @@
 The Counter HAP provides these documents offline under `resources/rawfile/licenses/` and
 `resources/rawfile/graphics-licenses/`.
 
-- Avalonia 12.1.6 provides controls, renderer integration, text shaping and the Simple theme. Its MIT license and notices
+- Avalonia 12.2.1 provides controls, renderer integration, text shaping and the Simple theme. Its MIT license and notices
   also cover the Avalonia.HarfBuzz, Avalonia.Remote.Protocol, Avalonia.Skia and Avalonia.Themes.Simple packages from the
-  same source revision. [Avalonia license](https://github.com/AvaloniaUI/Avalonia/blob/cf8e564674700348947e93ab19105f27afe859a9/licence.md)
-  [Avalonia notices](https://github.com/AvaloniaUI/Avalonia/blob/cf8e564674700348947e93ab19105f27afe859a9/NOTICE.md)
-- MicroCom.Runtime 0.11.6 supplies COM interop types referenced by Avalonia. [MicroCom MIT license](https://github.com/kekekeks/MicroCom/blob/76785efcafd91b5902fd19dd11145f6dd655b7b4/LICENSE)
+  same source revision. [Avalonia license](https://github.com/AvaloniaUI/Avalonia/blob/f82550b9cd828c89a362de308cf57e433b6f147f/licence.md)
+  [Avalonia notices](https://github.com/AvaloniaUI/Avalonia/blob/f82550b9cd828c89a362de308cf57e433b6f147f/NOTICE.md)
+- MicroCom.Runtime 0.11.7 supplies COM interop types referenced by Avalonia. [MicroCom MIT license](https://github.com/kekekeks/MicroCom/blob/cd2fa3c89525fbe7b46bd13f9ec8c77bd829e815/LICENSE)
 - The Counter and its C++ bridge are distributed under the Avalonia.OpenHarmony repository's [MIT license](LICENSE).
 - The Counter uses the OpenHarmony .NET runtime pack at commit `9114affc54e9d7d94246708b841ec7f037119ea6` and the
   Microsoft .NET runtime pack resolved by the SDK. The vendored OpenHarmony CoreLib identifies itself as .NET 9.0.2.

@@ -1,7 +1,8 @@
 # Avalonia platform interfaces
 
-This matrix describes the API 26 backend for Avalonia 12.1.6. The default host embeds one XComponent.
+This matrix describes the API 26 backend for Avalonia 12.2.1. The default host embeds one XComponent.
 The optional windowed host adds a stage-owned Avalonia window and native owned windows.
+The device results cited below cover the Avalonia 12.1.6 baseline.
 
 | Avalonia interface | Implementation | Scope |
 | --- | --- | --- |
