@@ -2,7 +2,7 @@
 
 # 系统剪贴板
 
-[英文原文：`docs/clipboard.md`](https://github.com/maxinglo/Avalonia.OpenHarmony/blob/main/docs/clipboard.md) · [返回目录](../../README.zh-CN.md#contents)
+[返回目录](../../README.zh-CN.md#contents)
 
 Avalonia 的 `TopLevel.Clipboard` 使用 HarmonyOS Pasteboard 服务，支持纯文本、字符串形式的 `text/html`、经 PixelMap 传递的位图，以及多个有序的数据项。每个数据项可包含多种格式。应用自定义格式可承载字节或 UTF-8 文本，每个值最多 4095 字节。每次操作都先为支持的数据建立快照，使读写能够在工作线程上完成。
 
@@ -26,6 +26,4 @@ PasteButton().onClick((_event: ClickEvent, result: PasteButtonOnClickResult) => 
 
 有同一系统授权时，应用也可以直接调用常规 `IClipboard` 方法。Pasteboard 拒绝读取时会抛出 `UnauthorizedAccessException`，并保持剪贴板内容不变。快捷键和 Avalonia 自定义菜单本身不能授予读取权限。见 [Pasteboard NDK 参考](https://developer.huawei.com/consumer/en/doc/harmonyos-references/capi-oh-pasteboard-h/)。
 
-## 验证
-
-API 26 的 x86_64 和 ARM64 SDK 桩库均导出了所需函数。Windows 测试检查了像素及 Alpha 值、数据项顺序、自定义格式、权限失败和清空操作。PC Counter 使用原生 `PasteButton` 成功读回两个数据项，包括文本、HTML、逐像素一致的位图、应用自定义文本和字节，以及空字节值。清空后再粘贴，结果为空。
+API 26 PC 模拟器已检查文本、多格式数据与安全粘贴。剪贴板读取权限由系统 `PasteButton` 或获批的系统权限授予；相关用法见上文。

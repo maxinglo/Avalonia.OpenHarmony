@@ -1,8 +1,8 @@
 <a id="chap-license"></a>
 
-# MIT 许可证（中文参考译文）
+# MIT 许可证
 
-[英文原文：`LICENSE`](https://github.com/maxinglo/Avalonia.OpenHarmony/blob/main/LICENSE) · [返回目录](../../README.zh-CN.md#contents)
+[返回目录](../../README.zh-CN.md#contents)
 
 版权所有 © 2026 maxinglo。
 
@@ -12,11 +12,11 @@
 
 本软件按“原样”提供，不附带任何明示或默示的保证，包括但不限于对适销性、特定用途适用性及不侵权的保证。无论因合同、侵权或其他原因，作者或版权持有人均不对因本软件、使用本软件或其他涉及本软件的处置行为而引起、产生或与之有关的任何索赔、损害或其他责任负责。
 
-译注：本译文供阅读参考，不替代[英文许可原文](#license-en)。分发时请保留原文及版权声明。
+此中文文本仅供阅读参考，具有法律效力的许可文本见下方 [LICENSE 原文](#license-en)。分发时请保留原文及版权声明。
 
 <a id="license-en"></a>
 
-## 附：英文许可原文
+## LICENSE 原文
 
 ```text
 MIT License

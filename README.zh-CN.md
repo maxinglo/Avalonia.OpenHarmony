@@ -1,14 +1,12 @@
 # Avalonia.OpenHarmony 中文文档
 
-原项目：[maxinglo/Avalonia.OpenHarmony](https://github.com/maxinglo/Avalonia.OpenHarmony) · 英文来源：`main` 分支 · 翻译日期：2026-11-27。
-
-本译本涵盖 README、12 篇接入与验证文档、第三方软件说明及许可证。复现示例时，按钮名称、日志、命令和 API 标识符请按原文使用。验证记录是原项目报告的结果，不是译者重新运行的测试。
+Avalonia.OpenHarmony 是面向 HarmonyOS / OpenHarmony 的 Avalonia 平台后端。
 
 <a id="contents"></a>
 
 ## 目录
 
-1. [项目说明与 Counter 快速入门](#chap-readme)
+1. [项目说明与平台演示](#chap-readme)
 2. [在 HAP 中接入 Avalonia](docs/zh-CN/integration.md#chap-integration)
 3. [Avalonia 平台接口对照表](docs/zh-CN/platform-capabilities.md#chap-platform-capabilities)
 4. [HarmonyOS 从属窗口](docs/zh-CN/owned-windows.md#chap-owned-windows)
@@ -22,32 +20,32 @@
 12. [发起系统拖放](docs/zh-CN/text-drag-source.md#chap-text-drag-source)
 13. [平台验证记录](docs/zh-CN/platform-validation.md#chap-platform-validation)
 14. [第三方软件说明](docs/zh-CN/third-party.md#chap-third-party)
-15. [MIT 许可证（中文参考译文）](docs/zh-CN/license.md#chap-license)
+15. [MIT 许可证](docs/zh-CN/license.md#chap-license)
 16. [Avalonia 与 HarmonyOS 无障碍接口对照](docs/zh-CN/accessibility.md)
 
 <a id="chap-readme"></a>
 
-## 项目说明与 Counter 快速入门
+## 项目说明与平台演示
 
-[英文原文：`README.md`](https://github.com/maxinglo/Avalonia.OpenHarmony/blob/main/README.md) · [返回目录](#contents)
+[返回目录](#contents)
 
 Avalonia.OpenHarmony 是一个独立的平台后端，用来在 HarmonyOS API 26 的 ArkUI `XComponent` 中运行 Avalonia 12.2.1。
 
-**关于 AI 维护的说明：** 本仓库几乎所有代码都由 AI 智能体编写和维护。
+**AI 维护：** 本仓库大部分代码由 AI 智能体编写和维护。
 
-后端支持嵌入单个 Avalonia 视图，默认使用软件渲染，也可启用 Skia EGL。应用还可以创建原生从属窗口和模态窗口。后端集成了系统输入、剪贴板、文档选择器、拖放、窗口避让和应用生命周期。各接口能做什么、有哪些限制，见[平台接口对照表](docs/zh-CN/platform-capabilities.md#chap-platform-capabilities)；在哪些设备或模拟器上做过哪些测试，见[平台验证记录](docs/zh-CN/platform-validation.md#chap-platform-validation)。
+后端支持嵌入单个 Avalonia 视图，默认使用软件渲染，也可启用 Skia EGL。应用还可以创建原生从属窗口和模态窗口。后端集成了系统输入、剪贴板、文档选择器、拖放、窗口避让和应用生命周期。各接口的支持范围与限制见[平台接口对照表](docs/zh-CN/platform-capabilities.md#chap-platform-capabilities)；当前设备覆盖与未验证项目见[平台验证记录](docs/zh-CN/platform-validation.md#chap-platform-validation)。
 
-### 运行 Counter 示例
+### 运行平台演示
 
 构建环境：PowerShell 7、.NET SDK 9.0.321 或更高版本，以及安装了 HarmonyOS API 26 Release SDK 的 DevEco Studio 26.0.0.865。在本仓库根目录执行：
 
 ```powershell
 git clone https://gitcode.com/OpenHarmonyPCDeveloper/ohos_net-opensource ../ohos_net-opensource
 git -C ../ohos_net-opensource checkout 9114affc54e9d7d94246708b841ec7f037119ea6
-./scripts/Build-Counter.ps1 -DevEcoRoot 'C:/Program Files/Huawei/DevEco Studio' -OpenHarmonyNetRoot ../ohos_net-opensource -Abi x86_64
+./scripts/Build-PlatformShowcase.ps1 -DevEcoRoot 'C:/Program Files/Huawei/DevEco Studio' -OpenHarmonyNetRoot ../ohos_net-opensource -Abi x86_64
 ```
 
-默认构建生成 `artifacts/packages/x86_64/debug/AvaloniaCounter-unsigned.hap`。使用 `hdc install` 将其安装到本地 API 26 x86_64 模拟器，打开 Counter，点击 **Add one**（加一）。
+默认构建生成 `artifacts/packages/x86_64/debug/AvaloniaPlatformShowcase-unsigned.hap`。使用 `hdc install` 将其安装到本地 API 26 x86_64 模拟器，打开 **Platform Showcase**，查看计数、输入与系统集成功能。样例入口见 [`ShowcaseApp.cs`](samples/PlatformShowcase/ShowcaseApp.cs)。
 
 | 构建参数 | 用途 |
 | --- | --- |
@@ -61,11 +59,11 @@ git -C ../ohos_net-opensource checkout 9114affc54e9d7d94246708b841ec7f037119ea6
 只需在 Windows 上检查帧缓冲区渲染和触摸输入时，不必构建 HAP，运行以下命令即可：
 
 ```powershell
-dotnet run --project samples/Counter/Counter.csproj
+dotnet run --project samples/PlatformShowcase/PlatformShowcase.csproj
 ```
 
 ### 接入自己的应用
 
 在 NativeAOT 应用中引用后端项目，把 C++ 桥接库和 ArkTS 组件放入 HAP。[HAP 接入指南](docs/zh-CN/integration.md#chap-integration)介绍宿主回调、可选的平台服务和生命周期。
 
-开发工作在功能分支上进行，通过拉取请求合入 `main`。验证通过的提交依次进入 `preview` 和 `stable`。分发条款和第三方声明见 [LICENSE](docs/zh-CN/license.md#license-en) 和[第三方软件说明](docs/zh-CN/third-party.md#chap-third-party)。
+分发条款和第三方声明见 [LICENSE](docs/zh-CN/license.md#license-en) 和[第三方软件说明](docs/zh-CN/third-party.md#chap-third-party)。

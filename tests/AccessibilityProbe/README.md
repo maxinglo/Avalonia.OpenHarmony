@@ -1,6 +1,6 @@
 # Windows accessibility regression probe
 
-Run from the backend repository root with the .NET 9 SDK or later. The two invocations exercise the real OpenHarmony backend with a windowed stage and an embedded root.
+Run from the standalone repository root with the .NET 9 SDK or later. The two invocations exercise the real OpenHarmony backend with a windowed stage and an embedded root.
 
 ```powershell
 dotnet run --project tests/AccessibilityProbe/AccessibilityProbe.csproj
@@ -33,4 +33,4 @@ dotnet run --project tests/AccessibilityProbe/AccessibilityProbe.csproj -- "--ab
 dotnet run --project tests/AccessibilityProbe/AccessibilityProbe.csproj -- --embedded --legacy-abi "--abi-mock=$out/legacy.dll"
 ```
 
-Device checks use the Counter HAP and the HarmonyOS accessibility service.
+Device checks use the Platform Showcase HAP and the HarmonyOS accessibility service.

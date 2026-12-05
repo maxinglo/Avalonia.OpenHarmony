@@ -46,7 +46,7 @@
 | 文本操作 | 支持可写值、选区、光标、复制、粘贴和剪切。遵守只读状态和系统剪贴板授权。光标和选择使用 UTF-16，密码内容及选区不进入快照。 | Windows 探针覆盖这些操作、代理对边界和密码遮蔽。ABI 探针核对 UTF-8 与 UTF-16 边界。 |
 | 事件与设置 | 向系统发出页面、选择、文本、滚动、点击和公告事件。应用可订阅字体、字重、减少动画、ScreenReader、触控引导和语言偏好。 | Windows ABI 探针验证事件与内容。手机实测 `screenReader=True`、`touchGuide=True` 和 `zh-hans` 到达托管宿主。 |
 
-见 [Windows 回归探针](../../tests/AccessibilityProbe/README.md) 与 [设备验证记录](platform-validation.md#chap-platform-validation)。
+见 [设备验证记录](platform-validation.md#chap-platform-validation)。
 
 ## 公开 API 的边界
 

@@ -19,7 +19,3 @@ PasteButton().onClick((_event: ClickEvent, result: PasteButtonOnClickResult) => 
 ```
 
 Application code can call the regular `IClipboard` methods with the same system grant. A read denied by the Pasteboard service raises `UnauthorizedAccessException` and leaves the clipboard unchanged. A shortcut or Avalonia custom menu does not grant permission by itself. [Pasteboard NDK reference](https://developer.huawei.com/consumer/en/doc/harmonyos-references/capi-oh-pasteboard-h/)
-
-## Verification
-
-The x86_64 and ARM64 API 26 SDK stubs export all imported functions. The Windows clipboard probe checks pixel and alpha values, item order, application formats, permission failure and clear. The PC Counter used the native PasteButton and recovered both items, text, HTML, identical bitmap pixels, application text and bytes, and an empty byte value. Clearing and pasting then produced an empty result.

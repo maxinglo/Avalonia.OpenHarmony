@@ -2,7 +2,7 @@
 
 # HarmonyOS 文档存储
 
-[英文原文：`docs/storage.md`](https://github.com/maxinglo/Avalonia.OpenHarmony/blob/main/docs/storage.md) · [返回目录](../../README.zh-CN.md#contents)
+[返回目录](../../README.zh-CN.md#contents)
 
 Avalonia 存储提供程序使用 API 26 的 `DocumentViewPicker` 选择文件、保存位置或目录。目录选择要求设备支持对应系统能力；ArkTS 处理器在打开目录选择器前会先检查。API 26 的二合一设备支持多选目录，其他支持目录选择的设备类型使用单选。
 
@@ -14,7 +14,7 @@ Avalonia 文件和目录对象会保留系统 URI 及其中的百分号编码。
 
 支持 `FolderObtain` 的设备上，宿主分别取得公共目录授权后，才能直接查询桌面、文档或下载目录。没有相应授权时，查询返回 `null`；选择器有独立的选择授权，仍可使用。文件元数据包括大小及修改时间；SDK 支持时保留纳秒精度。API 26 提供的是元数据变更时间，此 API 没有等价的创建时间。见[公共目录授权](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/request-dir-permission/)和[文件元数据 API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-file-fs/)。
 
-在 API 26 PC 环境中，Counter 仅指定纯文本 MIME 类型便保存了 24 字节测试文件，并取得所选保存类型。用相同的 MIME 筛选重新打开后，取得了文件和修改时间，但没有打开类型索引。该系统镜像未向 Counter 授予持久公共目录权限。
+在 API 26 PC 环境中，Platform Showcase 仅指定纯文本 MIME 类型便保存了 24 字节测试文件，并取得所选保存类型。用相同的 MIME 筛选重新打开后，取得了文件和修改时间，但没有打开类型索引。该系统镜像未向 Platform Showcase 授予持久公共目录权限。
 
 ## 移动或删除所选目录的内容
 
@@ -26,7 +26,7 @@ Avalonia 文件和目录对象会保留系统 URI 及其中的百分号编码。
 
 将 `FileAccess.Read` 或 `FileAccess.ReadWrite` 作为 `OpenHarmonyStorageProvider` 的第 3 个构造参数，指定所需的最大持久访问权限。使用两个参数的构造函数时，书签保持禁用。
 
-接入方须在自身模块配置中声明 `ohos.permission.FILE_ACCESS_PERSIST`。按原文所述，API 26 本地开发将其作为系统授予的普通权限；上架分发须遵循华为受限权限申请流程。Counter 和可复用的宿主资源均未添加此权限。
+接入方须在自身模块配置中声明 `ohos.permission.FILE_ACCESS_PERSIST`。API 26 本地开发将其作为系统授予的普通权限；上架分发须遵循华为受限权限申请流程。Platform Showcase 和可复用的宿主资源均未添加此权限。
 
 只有设备具备 `SystemCapability.FileManagement.AppFileService.FolderAuthorization`，且调用方实际已获 `FILE_ACCESS_PERSIST` 授权，ArkTS 处理器才会报告支持书签或执行书签操作。授权方允许时，可为选择器返回的项目创建书签。不支持远程或分布式 URI、通过任意路径查得的项目，也不持久化临时创建、删除和重命名权限。
 
@@ -34,10 +34,8 @@ Avalonia 文件和目录对象会保留系统 URI 及其中的百分号编码。
 
 保存或重新打开操作不可用、或授权遭拒时，返回 `null`。撤销失败时保留记录，以便重试。SDK 错误码 `201` 表示应用缺少权限，`801` 表示能力不可用，`13900001` 可表示禁止持久化、路径无效或权限从未持久化等策略错误。
 
-## 验证
+## 当前设备边界
 
-API 26 已验证系统文件选择，以及 24 字节文件写入和读回。Windows 托管测试覆盖选择器请求序列化、保存类型映射、取消、转义的 Unicode 路径和描述符所有权。另一个 Windows 测试模拟系统授权，验证书签生命周期，并通过原生适配层操作授权范围内的测试文件。API 26 ArkTS 处理器可编译；SDK 对 x86_64 和 arm64 的目录结构和原生符号均完成校验。
-
-在独立的 API 26 x86_64 书签测试中，程序保存了所选测试文件的令牌，新进程无需重新打开选择器即可读回全部 24 字节。**系统撤销调用虽返回成功，第三个进程仍能打开同一文件。** 整个测试期间，持久化策略检查始终返回 `false`；测试最后清除了应用私有令牌。授权与撤销是否真正生效，以及目录移动和删除，仍需在目标设备上验证。
+API 26 PC 模拟器可通过系统选择器保存并重新打开所选文件。持久书签的撤销是否真正阻止后续访问尚未确认；目录移动和删除也须在目标设备验证。不要仅凭撤销调用的返回值推断权限已失效。
 
 参考：[选择用户文件](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/select-user-file/) · [文档选择器 API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-file-picker/) · [原生侧通过描述符访问文件](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/file-native-side/) · [持久化临时权限](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/file-persistpermission/) · [受限权限](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/restricted-permissions/)

@@ -30,9 +30,7 @@ precision when available. API 26 exposes metadata-change time, with no equivalen
 [Public directory grants](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/request-dir-permission/)
 · [File metadata API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-file-fs/)
 
-On the API 26 PC, Counter saved a 24-byte MIME-only plain-text fixture with the selected type and opened it via
-the MIME filter. The picker returned the file and modification time and provided no selected open type.
-On that image Counter had no persistent public-directory grants.
+For a device check, save a small text file through the system picker, reopen it, and compare its contents. Folder lookup additionally requires the corresponding public-directory grant.
 
 ## Moving and deleting selected directory contents
 
@@ -53,7 +51,7 @@ Pass `FileAccess.Read` or `FileAccess.ReadWrite` as the third `OpenHarmonyStorag
 to select the maximum durable access the app needs. The two-argument constructor keeps bookmarks disabled.
 The consuming app declares `ohos.permission.FILE_ACCESS_PERSIST` in its own module profile. API 26 treats it
 as a normal, system-granted permission for local development. Market distribution follows Huawei's restricted
-permission application process. No permission is added to Counter or to the reusable host assets.
+permission application process. No permission is added to Platform Showcase or to the reusable host assets.
 
 The ArkTS handler requires `SystemCapability.FileManagement.AppFileService.FolderAuthorization` and an actual
 grant of `FILE_ACCESS_PERSIST` to the calling app before advertising bookmarks or performing bookmark operations.
@@ -68,20 +66,6 @@ under a read-only bookmark and its children stay read-only through this provider
 Unavailable or denied saves and reopens return null. A revocation failure preserves the stored record so the
 caller can retry. SDK code 201 means the app permission is absent, 801 means the capability is unavailable, and
 13900001 can carry a policy error such as persistence forbidden, invalid path, or permission never persisted.
-
-## Verification
-
-System file selection and a 24-byte file write/read have been verified on API 26. The Windows managed probe
-checks picker serialization, save type mapping, cancellation, escaped Unicode paths, and file descriptor
-ownership. A separate Windows probe exercises bookmark lifecycle against a simulated OS grant and performs
-scoped file operations on test fixtures through a native shim. The API 26 ArkTS handler compiles, and the SDK
-validates the directory structure and native symbols for x86_64 and arm64.
-
-An isolated API 26 x86_64 bookmark probe saved a token for a picker-selected fixture and reloaded its full
-24-byte content in a fresh process without reopening the picker. The system's revoke call returned success.
-A third process still opened the same fixture after revocation, and the persistent policy check reported
-false throughout the run. The test cleared its app-private token. The device authorization
-and revocation guarantees, directory move, and deletion still need verification on a target device.
 
 - [Selecting user files](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/select-user-file/)
 - [Document picker API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/js-apis-file-picker/)
